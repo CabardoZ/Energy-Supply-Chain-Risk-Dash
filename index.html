@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy Supply Chain Risk Dashboard — Mexico · USA · World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #07090d;
+    --surface:  #0e1117;
+    --card:     #111520;
+    --border:   #1c2130;
+    --accent:   #f5a623;
+    --accent2:  #e8383d;
+    --green:    #2ecc7a;
+    --blue:     #4a9eff;
+    --text:     #dde3f0;
+    --muted:    #5a6478;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(245,166,35,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(245,166,35,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+  .glow {
+    position: fixed; top: -300px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 500px;
+    background: radial-gradient(ellipse, rgba(245,166,35,.08) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .z1 { position: relative; z-index: 1; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── AUTHOR STRIP ── */
+  .author-strip {
+    position: relative; z-index: 10;
+    background: rgba(7,9,13,.98);
+    border-bottom: 1px solid rgba(245,166,35,.15);
+    padding: 8px 24px;
+    display: flex; align-items: center; justify-content: center; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .author-strip-inner {
+    max-width: 1140px; width: 100%;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .author-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .75rem; letter-spacing: .06em;
+    color: var(--text);
+  }
+  .author-name strong { color: var(--accent); }
+  .author-portfolio {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .72rem; letter-spacing: .04em;
+    color: var(--blue); text-decoration: none;
+    border: 1px solid rgba(74,158,255,.2);
+    background: rgba(74,158,255,.06);
+    border-radius: 3px; padding: 3px 10px;
+    transition: all .2s;
+  }
+  .author-portfolio:hover { background: rgba(74,158,255,.12); border-color: var(--blue); }
+  .author-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .65rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,9,13,.9);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 54px; padding: 0 24px; max-width: 1140px; margin: 0 auto;
+  }
+  .nav-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; letter-spacing: .12em; color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero { padding: 100px 0 72px; border-bottom: 1px solid var(--border); }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .7rem; letter-spacing: .12em; color: var(--accent);
+    border: 1px solid rgba(245,166,35,.25);
+    border-radius: 3px; padding: 4px 12px; margin-bottom: 24px;
+    animation: fadeUp .5s ease both;
+  }
+  .hero-eyebrow::before { content: '⚡'; }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    line-height: .95; letter-spacing: .04em;
+    animation: fadeUp .5s .1s ease both;
+  }
+  h1 .line2 { color: var(--accent); display: block; }
+  .hero-desc {
+    margin-top: 22px; max-width: 620px;
+    font-size: 1rem; color: var(--muted); line-height: 1.7;
+    animation: fadeUp .5s .2s ease both;
+  }
+  .hero-chips {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px;
+    animation: fadeUp .5s .3s ease both;
+  }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .68rem; letter-spacing: .06em;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 3px; padding: 4px 10px;
+  }
+  .chip.amber { border-color: rgba(245,166,35,.4); color: var(--accent); }
+  .chip.red   { border-color: rgba(232,56,61,.4); color: var(--accent2); }
+  .chip.blue  { border-color: rgba(74,158,255,.4); color: var(--blue); }
+
+  /* ── TICKER ── */
+  .ticker {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0; overflow: hidden;
+  }
+  .ticker-inner {
+    display: flex; gap: 48px;
+    animation: ticker 28s linear infinite;
+    white-space: nowrap; width: max-content;
+  }
+  .ticker-item {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: .75rem;
+  }
+  .ticker-label { color: var(--muted); }
+  .ticker-val { color: var(--text); font-weight: 500; }
+  .ticker-chg.up   { color: var(--green); }
+  .ticker-chg.down { color: var(--accent2); }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* ── KPI ── */
+  .kpi-section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+  }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 22px 18px;
+    position: relative; overflow: hidden; transition: border-color .2s;
+  }
+  .kpi-card:hover { border-color: rgba(245,166,35,.3); }
+  .kpi-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    transform: scaleX(0); transform-origin: left; transition: transform .3s;
+  }
+  .kpi-card:hover::before { transform: scaleX(1); }
+  .kpi-lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .kpi-num { font-family: 'Bebas Neue', sans-serif; font-size: 2.4rem; line-height: 1; }
+  .kpi-num.amber { color: var(--accent); }
+  .kpi-num.red   { color: var(--accent2); }
+  .kpi-num.green { color: var(--green); }
+  .kpi-num.blue  { color: var(--blue); }
+  .kpi-sub { font-size: .73rem; color: var(--muted); margin-top: 3px; }
+
+  /* ── SECTIONS ── */
+  section.block { padding: 80px 0; border-bottom: 1px solid var(--border); }
+  .sec-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px;
+  }
+  h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem; letter-spacing: .04em; line-height: 1; margin-bottom: 12px;
+  }
+  .sec-desc { color: var(--muted); font-size: .92rem; max-width: 600px; margin-bottom: 36px; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0; align-items: start; }
+  .flow-country {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px;
+  }
+  .flow-country-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: .06em; margin-bottom: 16px; }
+  .flow-arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 12px; gap: 8px; min-width: 120px;
+  }
+  .arrow-item { display: flex; align-items: center; gap: 8px; font-family: 'IBM Plex Mono', monospace; font-size: .68rem; color: var(--muted); }
+  .arrow-pipe { flex: 1; height: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .arrow-tip { color: var(--accent); font-size: 1rem; }
+  .flow-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.04); font-size: .83rem;
+  }
+  .flow-item:last-child { border-bottom: none; }
+  .flow-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .flow-dot.amber { background: var(--accent); }
+  .flow-dot.blue  { background: var(--blue); }
+  .flow-dot.green { background: var(--green); }
+  .flow-dot.red   { background: var(--accent2); }
+  .flow-val { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--accent); }
+
+  /* ── SCHEMA ── */
+  .schema-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .tbl {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    transition: border-color .2s, transform .2s;
+  }
+  .tbl:hover { border-color: rgba(245,166,35,.35); transform: translateY(-2px); }
+  .tbl-head {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 9px 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .tbl-name { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; font-weight: 500; color: var(--accent); }
+  .tbl-body { padding: 10px 14px; }
+  .fld {
+    display: flex; justify-content: space-between; padding: 3px 0;
+    border-bottom: 1px solid rgba(255,255,255,.03);
+    font-family: 'IBM Plex Mono', monospace; font-size: .68rem;
+  }
+  .fld:last-child { border-bottom: none; }
+  .fld-pk { color: var(--accent) !important; }
+  .fld-fk { color: var(--blue) !important; }
+  .fld-t  { color: var(--muted); }
+
+  /* ── QUERIES ── */
+  .q-list { display: flex; flex-direction: column; gap: 18px; }
+  .q-item { background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color .2s; }
+  .q-item:hover { border-color: rgba(245,166,35,.3); }
+  .q-hd { display: flex; align-items: center; gap: 14px; padding: 15px 20px; cursor: pointer; user-select: none; }
+  .q-num {
+    font-family: 'IBM Plex Mono', monospace; font-size: .7rem; color: var(--accent);
+    background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.2);
+    border-radius: 3px; padding: 2px 8px; min-width: 34px; text-align: center;
+  }
+  .q-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: .04em; flex: 1; }
+  .q-badge {
+    font-family: 'IBM Plex Mono', monospace; font-size: .63rem; padding: 2px 7px; border-radius: 3px;
+    background: rgba(74,158,255,.08); border: 1px solid rgba(74,158,255,.2); color: var(--blue);
+  }
+  .q-body { border-top: 1px solid var(--border); padding: 18px 20px; display: none; }
+  .q-item.open .q-body { display: block; }
+  .q-desc { font-size: .86rem; color: var(--muted); margin-bottom: 14px; line-height: 1.6; }
+  pre {
+    background: #060810; border: 1px solid var(--border); border-radius: 5px;
+    padding: 16px; overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace; font-size: .72rem; line-height: 1.75; color: #8899bb;
+  }
+  .kw  { color: #79a8e8; }
+  .fn  { color: #e8c87a; }
+  .str { color: #8ec07c; }
+  .cm  { color: #3a4558; font-style: italic; }
+
+  /* ── EVENTS ── */
+  .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .event-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 20px; position: relative; overflow: hidden;
+  }
+  .event-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+  .event-card.alto::before  { background: #ff8c42; }
+  .event-card.medio::before { background: var(--accent); }
+  .ev-impact { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+  .event-card.alto  .ev-impact { color: #ff8c42; }
+  .event-card.medio .ev-impact { color: var(--accent); }
+  .ev-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: .04em; margin-bottom: 6px; }
+  .ev-meta { font-family: 'IBM Plex Mono', monospace; font-size: .68rem; color: var(--muted); margin-bottom: 8px; }
+  .ev-status { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: .63rem; padding: 2px 8px; border-radius: 3px; margin-bottom: 8px; }
+  .ev-status.activo  { background: rgba(232,56,61,.12); border: 1px solid rgba(232,56,61,.3); color: var(--accent2); }
+  .ev-status.cerrado { background: rgba(46,204,122,.08); border: 1px solid rgba(46,204,122,.2); color: var(--green); }
+  .ev-desc { font-size: .8rem; color: #8899aa; line-height: 1.55; }
+  .ev-mbd  { margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: .7rem; color: var(--accent); }
+
+  /* ── SOURCES ── */
+  .src-grid { display: flex; flex-direction: column; gap: 18px; }
+  .src-card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .src-hd {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 13px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .src-tag { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; padding: 2px 9px; border-radius: 3px; }
+  .src-tag.real   { background: rgba(46,204,122,.1); border: 1px solid rgba(46,204,122,.3); color: var(--green); }
+  .src-tag.est    { background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.25); color: var(--accent); }
+  .src-tag.muestra{ background: rgba(74,158,255,.08); border: 1px solid rgba(74,158,255,.25); color: var(--blue); }
+  .src-title { font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: .04em; flex: 1; }
+  .src-org { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; color: var(--muted); margin-left: auto; }
+  .src-body { padding: 18px 20px; }
+  .src-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .src-vals { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .src-val-chip { background: #060810; border: 1px solid var(--border); border-radius: 3px; padding: 4px 10px; font-family: 'IBM Plex Mono', monospace; font-size: .7rem; }
+  .src-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .src-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 4px; text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace; font-size: .7rem; transition: all .2s;
+  }
+  .src-link.amber { background: rgba(245,166,35,.06); border: 1px solid rgba(245,166,35,.2); color: var(--accent); }
+  .src-link.green { background: rgba(46,204,122,.06); border: 1px solid rgba(46,204,122,.2); color: var(--green); }
+  .src-link:hover { opacity: .8; transform: translateY(-1px); }
+
+  /* ── TECH STACK ── */
+  .stack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+  .stack-item { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 5px; padding: 14px 16px; font-size: .85rem; }
+
+  /* ── FOOTER ── */
+  footer { padding: 40px 0; border-top: 1px solid var(--border); }
+  .footer-inner {
+    max-width: 1140px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer-author { display: flex; flex-direction: column; gap: 4px; }
+  .footer-name { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: .06em; color: var(--accent); }
+  .footer-link { font-family: 'IBM Plex Mono', monospace; font-size: .72rem; color: var(--blue); text-decoration: none; }
+  .footer-link:hover { text-decoration: underline; }
+  .footer-copy { font-family: 'IBM Plex Mono', monospace; font-size: .65rem; color: var(--muted); letter-spacing: .06em; text-align: right; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+  .fi { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .5s; }
+  .fi.vis { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 700px) {
+    .flow-grid { grid-template-columns: 1fr; }
+    .flow-arrow { flex-direction: row; padding: 10px; min-width: auto; }
+    .nav-links { display: none; }
+    .src-grid2 { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; }
+    .footer-copy { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<!-- AUTHOR STRIP -->
+<div class="author-strip">
+  <div class="author-strip-inner">
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <span class="author-tag">Made by</span>
+      <span class="author-name"><strong>Eduardo Cabrera Gutiérrez</strong></span>
+      <span class="author-tag">·</span>
+      <span class="author-tag">Data Analytics Portfolio</span>
+    </div>
+    <a href="https://portafolio-de-eduardo-cabrera.webflow.io/" target="_blank" class="author-portfolio">
+      🔗 portafolio-de-eduardo-cabrera.webflow.io →
+    </a>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">⚡ ENERGY SCR DASHBOARD</div>
+    <div class="nav-links">
+      <a href="#flows">Flows</a>
+      <a href="#prices">Prices</a>
+      <a href="#model">Model</a>
+      <a href="#queries">Queries</a>
+      <a href="#events">Risks</a>
+      <a href="#sources">Sources</a>
+      <a href="#downloads">Downloads</a>
+    </div>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <div class="ticker-item"><span class="ticker-label">WTI APR-2024</span><span class="ticker-val">$85.15/bbl</span><span class="ticker-chg up">▲ +10.3% vs Nov-23</span></div>
+    <div class="ticker-item"><span class="ticker-label">HENRY HUB MAR-2024</span><span class="ticker-val">$1.51/MMBtu</span><span class="ticker-chg down">▼ HISTORICAL MINIMUM</span></div>
+    <div class="ticker-item"><span class="ticker-label">MAYA-22 CRUDE APR-2024</span><span class="ticker-val">$78.15/bbl</span><span class="ticker-chg up">▲ +11.3% vs Nov-23</span></div>
+    <div class="ticker-item"><span class="ticker-label">GAS MEX SUPPLY FROM USA</span><span class="ticker-val">>70% via pipeline</span><span class="ticker-chg down">▼ CONCENTRATION RISK</span></div>
+    <div class="ticker-item"><span class="ticker-label">PEMEX PRODUCTION 2023</span><span class="ticker-val">1.86 Mb/d</span><span class="ticker-chg up">▲ +6.9% vs 2022</span></div>
+    <div class="ticker-item"><span class="ticker-label">USA GAS EXPORTS → MEX</span><span class="ticker-val">+400% since 2011</span><span class="ticker-chg down">▼ DEPENDENCY RISK</span></div>
+    <div class="ticker-item"><span class="ticker-label">WTI APR-2024</span><span class="ticker-val">$85.15/bbl</span><span class="ticker-chg up">▲ +10.3% vs Nov-23</span></div>
+    <div class="ticker-item"><span class="ticker-label">HENRY HUB MAR-2024</span><span class="ticker-val">$1.51/MMBtu</span><span class="ticker-chg down">▼ HISTORICAL MINIMUM</span></div>
+    <div class="ticker-item"><span class="ticker-label">MAYA-22 CRUDE APR-2024</span><span class="ticker-val">$78.15/bbl</span><span class="ticker-chg up">▲ +11.3% vs Nov-23</span></div>
+    <div class="ticker-item"><span class="ticker-label">GAS MEX SUPPLY FROM USA</span><span class="ticker-val">>70% via pipeline</span><span class="ticker-chg down">▼ CONCENTRATION RISK</span></div>
+    <div class="ticker-item"><span class="ticker-label">PEMEX PRODUCTION 2023</span><span class="ticker-val">1.86 Mb/d</span><span class="ticker-chg up">▲ +6.9% vs 2022</span></div>
+    <div class="ticker-item"><span class="ticker-label">USA GAS EXPORTS → MEX</span><span class="ticker-val">+400% since 2011</span><span class="ticker-chg down">▼ DEPENDENCY RISK</span></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="z1 container">
+  <div class="hero">
+    <div class="hero-eyebrow">Portfolio · Data Analytics · Energy Sector</div>
+    <h1>ENERGY SUPPLY<br><span class="line2">CHAIN RISK</span><br>INTELLIGENCE</h1>
+    <p class="hero-desc">
+      Supply chain risk analysis system for oil, natural gas, and energy.
+      Focused on bilateral flows between Mexico ↔ USA and Mexico ↔ World.
+      Built with PostgreSQL and real verified data from EIA, IMF, and the World Bank.
+    </p>
+    <div class="hero-chips">
+      <span class="chip amber">PostgreSQL 16</span>
+      <span class="chip amber">Real EIA Data</span>
+      <span class="chip">WTI · Henry Hub · Maya-22</span>
+      <span class="chip">Mexico ↔ USA ↔ World</span>
+      <span class="chip red">6 Real Risk Events</span>
+      <span class="chip blue">6 Tables · 6 Queries</span>
+    </div>
+  </div>
+</div>
+
+<!-- KPIs -->
+<div class="z1 container">
+  <div class="kpi-section fi">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl">WTI Apr-2024</div>
+        <div class="kpi-num amber">$85.15</div>
+        <div class="kpi-sub">USD/bbl · Source: EIA</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Henry Hub Min. 2024</div>
+        <div class="kpi-num red">$1.51</div>
+        <div class="kpi-sub">USD/MMBtu · Historical min.</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Pemex Production 2023</div>
+        <div class="kpi-num amber">1.86</div>
+        <div class="kpi-sub">Mb/d · Source: EIA/Pemex</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Gas MEX ← USA</div>
+        <div class="kpi-num red">>70%</div>
+        <div class="kpi-sub">of supply via pipeline</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Active Risk Events</div>
+        <div class="kpi-num red">4</div>
+        <div class="kpi-sub">No close date</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Mb/d at Risk</div>
+        <div class="kpi-num amber">310</div>
+        <div class="kpi-sub">kbbl/d in active events</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Gas Volatility</div>
+        <div class="kpi-num red">-46%</div>
+        <div class="kpi-sub">Henry Hub Nov-23 → Mar-24</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Countries in Chain</div>
+        <div class="kpi-num blue">10</div>
+        <div class="kpi-sub">operators across 5 regions</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BILATERAL FLOWS -->
+<div class="z1 container" id="flows">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Real commercial flows</div>
+    <h2>ENERGY BALANCE<br>MEXICO ↔ USA</h2>
+    <p class="sec-desc">
+      The energy relationship between Mexico and the USA is deeply bilateral and asymmetric.
+      Mexico exports heavy crude; the USA exports natural gas and refined products.
+      Source: EIA Country Brief Mexico / Trade.gov.
+    </p>
+    <div class="flow-grid">
+      <div class="flow-country">
+        <div class="flow-country-name">🇲🇽 MEXICO</div>
+        <div class="flow-item">
+          <div class="flow-dot amber"></div>
+          <span>Maya-22 crude (heavy)</span>
+          <span class="flow-val">~400+ kb/d → USA</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot amber"></div>
+          <span>Isthmus-34 crude (light)</span>
+          <span class="flow-val">→ Spain, Asia</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot red"></div>
+          <span>Pemex production 2023</span>
+          <span class="flow-val">1.86 Mb/d</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot red"></div>
+          <span>Dependency on imported gas</span>
+          <span class="flow-val">>70% from USA</span>
+        </div>
+        <div style="margin-top:16px; padding:12px; background:rgba(232,56,61,.06); border:1px solid rgba(232,56,61,.2); border-radius:5px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--accent2); margin-bottom:6px;">⚠ SYSTEMIC RISK</div>
+          <div style="font-size:.8rem; color:#8899aa;">CFE policy (2022) requires users to contract gas exclusively with Pemex/CFE, creating barriers for private importers.</div>
+        </div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-item">
+          <span>CRUDE</span>
+          <div style="display:flex;align-items:center;width:100%;position:relative;"><div class="arrow-pipe"></div><span class="arrow-tip">→</span></div>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:.6rem; color:var(--muted); text-align:center; padding:4px 0;">GULF OF MEXICO<br>VLCC Tankers</div>
+        <div class="arrow-item">
+          <span class="arrow-tip">←</span>
+          <div style="display:flex;align-items:center;width:100%;"><div class="arrow-pipe"></div></div>
+          <span>GAS · REFINED</span>
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:.6rem; color:var(--muted); text-align:center; padding:4px 0;">BORDER PIPELINE<br>TC Energy · Ramones</div>
+      </div>
+      <div class="flow-country">
+        <div class="flow-country-name">🇺🇸 USA</div>
+        <div class="flow-item">
+          <div class="flow-dot blue"></div>
+          <span>Natural gas pipeline → Mexico</span>
+          <span class="flow-val">+400% since 2011</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot blue"></div>
+          <span>Gasoline + diesel → Mexico</span>
+          <span class="flow-val">>1.9 Mb/d</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot green"></div>
+          <span>Imports Maya crude from Mexico</span>
+          <span class="flow-val">>400 kb/d</span>
+        </div>
+        <div class="flow-item">
+          <div class="flow-dot green"></div>
+          <span>LNG global exports</span>
+          <span class="flow-val">Sabine Pass LNG</span>
+        </div>
+        <div style="margin-top:16px; padding:12px; background:rgba(46,204,122,.05); border:1px solid rgba(46,204,122,.15); border-radius:5px;">
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--green); margin-bottom:6px;">✓ DEEP INTEGRATION</div>
+          <div style="font-size:.8rem; color:#8899aa;">Over 70% of Pemex's registered vendors are U.S. companies (Pemex PPI, 2025).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- PRICES -->
+<div class="z1 container" id="prices">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Real prices EIA / IMF</div>
+    <h2>ENERGY PRICE<br>VOLATILITY</h2>
+    <p class="sec-desc">Nov-2023 to Apr-2024. WTI and Henry Hub: real monthly data from the EIA.</p>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:4px;">WTI CRUDE OIL · USD/BBL</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--accent);">+10.3%</div>
+            <div style="font-size:.78rem; color:var(--muted);">Nov-2023 → Apr-2024</div>
+          </div>
+          <span style="background:rgba(46,204,122,.1); border:1px solid rgba(46,204,122,.3); border-radius:3px; padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--green);">MEDIUM</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Nov-2023</span><span>$77.22</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Dec-2023</span><span>$72.77</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Jan-2024</span><span>$73.81</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Feb-2024</span><span>$76.96</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Mar-2024</span><span>$81.01</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0;"><span style="color:var(--muted)">Apr-2024</span><span style="color:var(--accent);">$85.15 ↑</span></div>
+        </div>
+        <a href="https://www.eia.gov/dnav/pet/hist/rwtcm.htm" target="_blank" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--accent); text-decoration:none;">🔗 EIA Series RWTCM →</a>
+      </div>
+      <div style="background:var(--card); border:1px solid rgba(232,56,61,.3); border-radius:8px; padding:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:20px;">
+          <div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:4px;">HENRY HUB · USD/MMBTU</div>
+            <div style="font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--accent2);">-46.4%</div>
+            <div style="font-size:.78rem; color:var(--muted);">Nov-2023 → Mar-2024</div>
+          </div>
+          <span style="background:rgba(232,56,61,.12); border:1px solid rgba(232,56,61,.3); border-radius:3px; padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--accent2);">🔴 CRITICAL</span>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Nov-2023</span><span>$3.02</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Dec-2023</span><span>$2.53</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Jan-2024</span><span style="color:var(--accent)">$3.25 ↑ (cold snap)</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Feb-2024</span><span>$1.98</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0; border-bottom:1px solid var(--border);"><span style="color:var(--muted)">Mar-2024</span><span style="color:var(--accent2);">$1.51 ↓ HISTORICAL MIN</span></div>
+          <div style="display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:.72rem; padding:5px 0;"><span style="color:var(--muted)">Apr-2024</span><span>$1.62</span></div>
+        </div>
+        <a href="https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm" target="_blank" style="display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--accent2); text-decoration:none;">🔗 EIA Series RNGWHHDM →</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- DATA MODEL -->
+<div class="z1 container" id="model">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Phase 1 — DDL</div>
+    <h2>DATABASE<br>MODEL</h2>
+    <p class="sec-desc">7 specialized tables for the energy supply chain.</p>
+    <div class="schema-grid">
+      <div class="tbl"><div class="tbl-head"><span>🌎</span><span class="tbl-name">countries</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">country_id</span><span class="fld-t">PK</span></div><div class="fld"><span>iso_code</span><span class="fld-t">CHAR(3)</span></div><div class="fld"><span>lpi_index</span><span class="fld-t">NUMERIC</span></div><div class="fld"><span>energy_role</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>country_risk</span><span class="fld-t">VARCHAR</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>🏭</span><span class="tbl-name">operators</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">operator_id</span><span class="fld-t">PK</span></div><div class="fld"><span class="fld-fk">country_id</span><span class="fld-t">FK</span></div><div class="fld"><span>name</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>type</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>capacity_mbd</span><span class="fld-t">NUMERIC</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>⛽</span><span class="tbl-name">energy_products</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">product_id</span><span class="fld-t">PK</span></div><div class="fld"><span>name</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>type</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>unit</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>base_price</span><span class="fld-t">NUMERIC</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>🛳</span><span class="tbl-name">energy_routes</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">route_id</span><span class="fld-t">PK</span></div><div class="fld"><span class="fld-fk">origin_country_id</span><span class="fld-t">FK</span></div><div class="fld"><span class="fld-fk">dest_country_id</span><span class="fld-t">FK</span></div><div class="fld"><span>modality</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>infrastructure</span><span class="fld-t">VARCHAR</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>📋</span><span class="tbl-name">commercial_flows</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">flow_id</span><span class="fld-t">PK</span></div><div class="fld"><span class="fld-fk">origin_operator_id</span><span class="fld-t">FK</span></div><div class="fld"><span class="fld-fk">dest_operator_id</span><span class="fld-t">FK</span></div><div class="fld"><span class="fld-fk">product_id</span><span class="fld-t">FK</span></div><div class="fld"><span>volume</span><span class="fld-t">NUMERIC</span></div><div class="fld"><span>status</span><span class="fld-t">VARCHAR</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>📈</span><span class="tbl-name">energy_prices</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">price_id</span><span class="fld-t">PK</span></div><div class="fld"><span class="fld-fk">product_id</span><span class="fld-t">FK</span></div><div class="fld"><span>date</span><span class="fld-t">DATE</span></div><div class="fld"><span>price_usd</span><span class="fld-t">NUMERIC</span></div><div class="fld"><span>series_id</span><span class="fld-t">VARCHAR</span></div></div></div>
+      <div class="tbl"><div class="tbl-head"><span>⚠️</span><span class="tbl-name">risk_events</span></div><div class="tbl-body"><div class="fld"><span class="fld-pk">event_id</span><span class="fld-t">PK</span></div><div class="fld"><span class="fld-fk">country_id</span><span class="fld-t">FK</span></div><div class="fld"><span>event_type</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>impact</span><span class="fld-t">VARCHAR</span></div><div class="fld"><span>impact_kbd</span><span class="fld-t">NUMERIC</span></div></div></div>
+    </div>
+    <div style="margin-top:14px; font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--muted);">
+      <span style="color:var(--accent)">■</span> PK — Primary key &nbsp;&nbsp;
+      <span style="color:var(--blue)">■</span> FK — Foreign key
+    </div>
+  </section>
+</div>
+
+<!-- QUERIES -->
+<div class="z1 container" id="queries">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Phase 2 — DQL</div>
+    <h2>ANALYSIS<br>QUERIES</h2>
+    <p class="sec-desc">6 queries that transform energy data into operational intelligence.</p>
+    <div class="q-list">
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q1</span>
+          <span class="q-title">Supply concentration & dependency by energy route</span>
+          <span class="q-badge">WINDOW FN · GROUP BY</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">Calculates the % of total flow value dependent on each route. Flags routes where >40% of supply comes from a single source. Based on the real fact: Mexico depends on the USA for >70% of its gas supply via pipeline.</p>
+          <pre><span class="cm">-- Supply concentration by route and origin</span>
+<span class="kw">SELECT</span>
+    origin.name                                      <span class="kw">AS</span> origin_country,
+    r.route_name,
+    r.modality,
+    prod.name                                        <span class="kw">AS</span> product,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(cf.volume * cf.unit_price), <span class="str">2</span>)      <span class="kw">AS</span> total_value_usd,
+    <span class="fn">ROUND</span>(
+        <span class="fn">SUM</span>(cf.volume * cf.unit_price) * <span class="str">100.0</span> /
+        <span class="fn">SUM</span>(<span class="fn">SUM</span>(cf.volume * cf.unit_price)) <span class="kw">OVER</span> ()
+    , <span class="str">2</span>)                                             <span class="kw">AS</span> pct_of_total,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> pct > <span class="str">40</span> <span class="kw">THEN</span> <span class="str">'⚠ HIGH CONCENTRATION'</span>
+        <span class="kw">WHEN</span> pct > <span class="str">20</span> <span class="kw">THEN</span> <span class="str">'⚡ MEDIUM CONCENTRATION'</span>
+        <span class="kw">ELSE</span>         <span class="str">'✓ DIVERSIFIED'</span>
+    <span class="kw">END</span>                                              <span class="kw">AS</span> alert
+<span class="kw">FROM</span> commercial_flows cf
+<span class="kw">JOIN</span> energy_routes r        <span class="kw">ON</span> r.route_id = cf.route_id
+<span class="kw">JOIN</span> energy_products prod   <span class="kw">ON</span> prod.product_id = cf.product_id
+<span class="kw">WHERE</span> cf.status = <span class="str">'Completed'</span>
+<span class="kw">GROUP BY</span> origin.name, r.route_name, r.modality, prod.name
+<span class="kw">ORDER BY</span> total_value_usd <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q2</span>
+          <span class="q-title">Energy price volatility — WTI vs Henry Hub</span>
+          <span class="q-badge">WINDOW FN · FIRST/LAST VALUE</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">Calculates % price change using real EIA data. Henry Hub dropped -46.4% (Nov-23 → Mar-24), the largest collapse in inflation-adjusted terms ever recorded. WTI rose +10.3% in the same period. Automatic volatility classification.</p>
+          <pre><span class="cm">-- Real energy price volatility</span>
+<span class="kw">SELECT</span>
+    prod.name,
+    prod.unit,
+    <span class="fn">MIN</span>(ep.price_usd)   <span class="kw">AS</span> min_price,
+    <span class="fn">MAX</span>(ep.price_usd)   <span class="kw">AS</span> max_price,
+    <span class="fn">ROUND</span>(
+        (<span class="fn">MAX</span>(ep.price_usd) - <span class="fn">MIN</span>(ep.price_usd))
+        * <span class="str">100.0</span> / <span class="fn">MIN</span>(ep.price_usd)
+    , <span class="str">2</span>)               <span class="kw">AS</span> range_pct,
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> range > <span class="str">40</span> <span class="kw">THEN</span> <span class="str">'🔴 CRITICAL'</span>
+        <span class="kw">WHEN</span> range > <span class="str">15</span> <span class="kw">THEN</span> <span class="str">'🟡 HIGH'</span>
+        <span class="kw">WHEN</span> range > <span class="str">5</span>  <span class="kw">THEN</span> <span class="str">'🟠 MEDIUM'</span>
+        <span class="kw">ELSE</span>               <span class="str">'🟢 LOW'</span>
+    <span class="kw">END</span>                 <span class="kw">AS</span> volatility_level
+<span class="kw">FROM</span> energy_products prod
+<span class="kw">JOIN</span> energy_prices ep <span class="kw">ON</span> ep.product_id = prod.product_id
+<span class="kw">WHERE</span> ep.date <span class="kw">BETWEEN</span> <span class="str">'2023-11-01'</span> <span class="kw">AND</span> <span class="str">'2024-04-30'</span>
+<span class="kw">GROUP BY</span> prod.product_id, prod.name, prod.unit
+<span class="kw">ORDER BY</span> range_pct <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q3</span>
+          <span class="q-title">Route risk score per energy route (0–100)</span>
+          <span class="q-badge">SUBQUERY · WEIGHTED FORMULA</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">Combines transit days, real LPI of the origin country, and active events into a 0–100 risk score. Pipelines receive a -10 pt bonus for resilience. Enables prioritization of which routes need urgent diversification.</p>
+          <pre><span class="cm">-- Route risk score — weighted formula</span>
+<span class="kw">SELECT</span>
+    r.route_name,
+    r.modality,
+    c.lpi_index,  <span class="cm">-- Real LPI 2023, World Bank</span>
+    <span class="fn">ROUND</span>(
+        <span class="cm">-- Factor 1: transit days (max 30 pts)</span>
+        (<span class="fn">LEAST</span>(r.transit_days, <span class="str">30</span>) * <span class="str">1.0</span> / <span class="str">30</span> * <span class="str">30</span>)
+        <span class="cm">-- Factor 2: logistics weakness via LPI (max 35 pts)</span>
+        + ((<span class="str">5.0</span> - c.lpi_index) / <span class="str">5.0</span> * <span class="str">35</span>)
+        <span class="cm">-- Factor 3: active events (15 pts each, max 35)</span>
+        + <span class="fn">LEAST</span>(
+            (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> risk_events re
+             <span class="kw">WHERE</span> re.country_id = c.country_id
+               <span class="kw">AND</span> re.end_date <span class="kw">IS NULL</span>) * <span class="str">15</span>, <span class="str">35</span>)
+        <span class="cm">-- Pipeline resilience bonus (-10 pts)</span>
+        - <span class="kw">CASE WHEN</span> r.modality = <span class="str">'Pipeline'</span> <span class="kw">THEN</span> <span class="str">10</span> <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>
+    , <span class="str">1</span>)                   <span class="kw">AS</span> risk_score
+<span class="kw">FROM</span> energy_routes r
+<span class="kw">JOIN</span> countries c <span class="kw">ON</span> c.country_id = r.origin_country_id
+<span class="kw">ORDER BY</span> risk_score <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q4</span>
+          <span class="q-title">Commercial balance Mexico ↔ USA by energy type</span>
+          <span class="q-badge">CASE · JOIN · GROUP BY</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">Shows the asymmetric nature of the relationship: Mexico exports heavy crude, the USA exports gas and refined products. Quantifies the imbalance and dependency in each direction.</p>
+          <pre><span class="cm">-- Bilateral commercial balance Mexico ↔ USA</span>
+<span class="kw">SELECT</span>
+    <span class="kw">CASE</span>
+        <span class="kw">WHEN</span> r.origin_id = <span class="str">1</span> <span class="kw">AND</span>
+             r.dest_id = <span class="str">2</span>
+        <span class="kw">THEN</span> <span class="str">'Mexico → USA'</span>
+        <span class="kw">ELSE</span> <span class="str">'USA → Mexico'</span>
+    <span class="kw">END</span>                                 <span class="kw">AS</span> trade_flow,
+    prod.type                           <span class="kw">AS</span> energy_type,
+    prod.name,
+    <span class="fn">COUNT</span>(cf.flow_id)                   <span class="kw">AS</span> transactions,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(cf.unit_price), <span class="str">2</span>)      <span class="kw">AS</span> avg_price,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(cf.volume
+           * cf.unit_price), <span class="str">2</span>)         <span class="kw">AS</span> total_usd
+<span class="kw">FROM</span> commercial_flows cf
+<span class="kw">JOIN</span> energy_routes r        <span class="kw">ON</span> r.route_id = cf.route_id
+<span class="kw">JOIN</span> energy_products prod   <span class="kw">ON</span> prod.product_id = cf.product_id
+<span class="kw">WHERE</span>
+    r.origin_id <span class="kw">IN</span> (<span class="str">1</span>, <span class="str">2</span>) <span class="kw">AND</span>
+    r.dest_id   <span class="kw">IN</span> (<span class="str">1</span>, <span class="str">2</span>)
+<span class="kw">GROUP BY</span> trade_flow, prod.type, prod.name
+<span class="kw">ORDER BY</span> trade_flow, total_usd <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q5</span>
+          <span class="q-title">Cumulative risk event impact by country</span>
+          <span class="q-badge">LEFT JOIN · COALESCE · HAVING</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">Quantifies kb/d currently impacted by open events, identifies Mexico as the country with the highest active operational risk, and produces a composite weighted score.</p>
+          <pre><span class="cm">-- Quantified impact of risk events by country</span>
+<span class="kw">SELECT</span>
+    c.name,
+    c.lpi_index,
+    <span class="fn">COUNT</span>(re.event_id)             <span class="kw">AS</span> total_events,
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> re.end_date <span class="kw">IS NULL</span>
+        <span class="kw">THEN</span> <span class="str">1</span> <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>)        <span class="kw">AS</span> active_events,
+    <span class="fn">ROUND</span>(<span class="fn">COALESCE</span>(
+        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> re.end_date <span class="kw">IS NULL</span>
+            <span class="kw">THEN</span> re.impact_kbd <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>), <span class="str">0</span>
+    ), <span class="str">1</span>)                          <span class="kw">AS</span> kbd_active_at_risk,
+    <span class="fn">ROUND</span>(
+        (<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> re.end_date <span class="kw">IS NULL</span>
+             <span class="kw">THEN</span> <span class="str">1</span> <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>) * <span class="str">20.0</span>)
+        + (<span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> re.impact <span class="kw">IN</span>(<span class="str">'HIGH'</span>,<span class="str">'CRITICAL'</span>)
+             <span class="kw">THEN</span> <span class="str">1</span> <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>) * <span class="str">15.0</span>)
+        + ((<span class="str">5.0</span> - c.lpi_index) / <span class="str">5.0</span> * <span class="str">30.0</span>)
+    , <span class="str">1</span>)                          <span class="kw">AS</span> operational_risk_score
+<span class="kw">FROM</span> countries c
+<span class="kw">LEFT JOIN</span> risk_events re <span class="kw">ON</span> re.country_id = c.country_id
+<span class="kw">GROUP BY</span> c.country_id, c.name, c.lpi_index
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(re.event_id) > <span class="str">0</span>
+<span class="kw">ORDER BY</span> operational_risk_score <span class="kw">DESC</span>;</pre>
+        </div>
+      </div>
+
+      <div class="q-item">
+        <div class="q-hd" onclick="toggleQ(this)">
+          <span class="q-num">Q6</span>
+          <span class="q-title">Executive KPIs — Energy dashboard summary</span>
+          <span class="q-badge">MULTI-SUBQUERY · COALESCE</span>
+          <span style="color:var(--muted)">▾</span>
+        </div>
+        <div class="q-body">
+          <p class="q-desc">A single row with all key indicators: total flow value, completion rate, active events, and kb/d currently at risk.</p>
+          <pre><span class="cm">-- Executive KPIs consolidated in one row</span>
+<span class="kw">SELECT</span>
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(cf.volume
+           * cf.unit_price), <span class="str">2</span>)         <span class="kw">AS</span> total_value_usd,
+    <span class="fn">COUNT</span>(cf.flow_id)                    <span class="kw">AS</span> transactions,
+    <span class="fn">ROUND</span>(
+        <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> cf.status = <span class="str">'Completed'</span>
+             <span class="kw">THEN</span> <span class="str">1</span> <span class="kw">ELSE</span> <span class="str">0</span> <span class="kw">END</span>) * <span class="str">100.0</span>
+        / <span class="fn">COUNT</span>(cf.flow_id)
+    , <span class="str">1</span>)                                 <span class="kw">AS</span> pct_completed,
+    (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> risk_events
+     <span class="kw">WHERE</span> end_date <span class="kw">IS NULL</span>)             <span class="kw">AS</span> active_events,
+    (<span class="kw">SELECT</span> <span class="fn">COALESCE</span>(<span class="fn">SUM</span>(impact_kbd), <span class="str">0</span>)
+     <span class="kw">FROM</span> risk_events
+     <span class="kw">WHERE</span> end_date <span class="kw">IS NULL</span>)            <span class="kw">AS</span> kbd_at_risk
+<span class="kw">FROM</span> commercial_flows cf;</pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- RISK EVENTS -->
+<div class="z1 container" id="events">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Documented events</div>
+    <h2>ACTIVE RISK<br>MAP</h2>
+    <p class="sec-desc">Real documented events affecting the energy supply chain in Mexico and globally.</p>
+    <div class="events-grid">
+      <div class="event-card alto">
+        <div class="ev-impact">🟠 High Impact</div>
+        <span class="ev-status activo">● ACTIVE</span>
+        <div class="ev-title">Akal Bravo Platform — Pemex</div>
+        <div class="ev-meta">Mexico · Campeche · Apr 2024</div>
+        <div class="ev-desc">Explosion and fire on Akal Bravo platform, Ku-Maloob-Zaap field. Temporary production shutdown documented by Pemex and Reuters.</div>
+        <div class="ev-mbd">⚠ ~60 kb/d affected</div>
+      </div>
+      <div class="event-card alto">
+        <div class="ev-impact">🟠 High Impact</div>
+        <span class="ev-status activo">● ACTIVE</span>
+        <div class="ev-title">Pemex Financial Risk</div>
+        <div class="ev-meta">Mexico · National · Jul 2023</div>
+        <div class="ev-desc">$42.5B USD in debt. Credit rating downgraded to negative by S&P in July 2023. Risk of underinvestment in maintenance and critical infrastructure.</div>
+        <div class="ev-mbd">⚠ Systemic risk — unquantified</div>
+      </div>
+      <div class="event-card alto">
+        <div class="ev-impact">🟠 High Impact</div>
+        <span class="ev-status activo">● ACTIVE</span>
+        <div class="ev-title">CFE Gas Restriction — Regulatory</div>
+        <div class="ev-meta">Mexico · National · Sep 2022</div>
+        <div class="ev-desc">Policy requires exclusive gas contracting through CFE/Pemex. Creates barriers for private importers and undermines price competition.</div>
+        <div class="ev-mbd">⚠ Market access impact</div>
+      </div>
+      <div class="event-card alto">
+        <div class="ev-impact">🟠 High Impact</div>
+        <span class="ev-status activo">● ACTIVE</span>
+        <div class="ev-title">Houthi Conflict — Red Sea</div>
+        <div class="ev-meta">Saudi Arabia · Geopolitical · Nov 2023</div>
+        <div class="ev-desc">Attacks in the Red Sea since Nov-2023. VLCC tankers rerouting via Cape of Good Hope (+14 days transit). Affects Arabian crude deliveries to Mexico.</div>
+        <div class="ev-mbd">⚠ ~200 kb/d globally affected</div>
+      </div>
+      <div class="event-card alto">
+        <div class="ev-impact">🟠 High Impact</div>
+        <span class="ev-status cerrado">✓ CLOSED</span>
+        <div class="ev-title">Nohoch Alfa Platform — Pemex</div>
+        <div class="ev-meta">Mexico · Campeche · Jul 2023</div>
+        <div class="ev-desc">Explosion and fire. 2 fatalities, 180 workers evacuated. Ku-Maloob-Zaap field disrupted ~4 days. Source: Reuters / Pemex Jul-2023.</div>
+        <div class="ev-mbd">⚠ ~85 kb/d for 4 days</div>
+      </div>
+      <div class="event-card medio">
+        <div class="ev-impact">🟡 Medium Impact</div>
+        <span class="ev-status cerrado">✓ CLOSED</span>
+        <div class="ev-title">Gulf of Mexico Hurricane Season</div>
+        <div class="ev-meta">USA · Gulf Coast · Aug–Sep 2023</div>
+        <div class="ev-desc">2023 Atlantic hurricane season. Temporary disruption to offshore terminals and Texas–Mexico maritime routes. Estimated -50 kb/d average during period.</div>
+        <div class="ev-mbd">⚠ ~50 kb/d over seasonal period</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SOURCES -->
+<div class="z1 container" id="sources">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Data transparency</div>
+    <h2>DATA<br>SOURCES</h2>
+    <p class="sec-desc">Every data point in this project is documented with its source, URL, and methodology.</p>
+    <div class="src-grid">
+
+      <div class="src-card">
+        <div class="src-hd">
+          <span class="src-tag real">REAL DATA</span>
+          <span class="src-title">WTI Crude Oil Spot Price — Series RWTCM</span>
+          <span class="src-org">EIA · U.S. Energy Information Administration</span>
+        </div>
+        <div class="src-body">
+          <div class="src-grid2">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em;">What is it?</div>
+              <p style="font-size:.83rem; color:#8899bb; line-height:1.6;">Monthly spot price of West Texas Intermediate crude at Cushing, Oklahoma. Primary source: U.S. Energy Information Administration. Free monthly publication.</p>
+            </div>
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em;">Use in project</div>
+              <p style="font-size:.83rem; color:#8899bb; line-height:1.6;">Table <code style="font-family:'IBM Plex Mono',monospace; font-size:.78rem; color:var(--accent);">energy_prices</code>, product_id=3. 6 monthly records Nov-2023 to Apr-2024. Also used as base for Maya-22 differential estimate.</p>
+            </div>
+          </div>
+          <div class="src-vals">
+            <span class="src-val-chip">Nov-23: <strong style="color:var(--text)">$77.22</strong></span>
+            <span class="src-val-chip">Dec-23: <strong style="color:var(--text)">$72.77</strong></span>
+            <span class="src-val-chip">Jan-24: <strong style="color:var(--text)">$73.81</strong></span>
+            <span class="src-val-chip">Feb-24: <strong style="color:var(--text)">$76.96</strong></span>
+            <span class="src-val-chip">Mar-24: <strong style="color:var(--text)">$81.01</strong></span>
+            <span class="src-val-chip">Apr-24: <strong style="color:var(--accent)">$85.15 ↑</strong></span>
+          </div>
+          <div class="src-links">
+            <a href="https://www.eia.gov/dnav/pet/hist/rwtcm.htm" target="_blank" class="src-link amber">🔗 EIA Series RWTCM</a>
+            <a href="https://fred.stlouisfed.org/series/DCOILWTICO" target="_blank" class="src-link amber">🔗 FRED: DCOILWTICO</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="src-card">
+        <div class="src-hd">
+          <span class="src-tag real">REAL DATA</span>
+          <span class="src-title">Henry Hub Natural Gas Spot Price — Series RNGWHHDM</span>
+          <span class="src-org">EIA · U.S. Energy Information Administration</span>
+        </div>
+        <div class="src-body">
+          <div class="src-grid2">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em;">What is it?</div>
+              <p style="font-size:.83rem; color:#8899bb; line-height:1.6;">Monthly spot price of natural gas at Henry Hub, Louisiana (US benchmark). In 2024 it reached the lowest inflation-adjusted annual average ever recorded: $2.21/MMBtu.</p>
+            </div>
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:.08em;">Why it matters for Mexico</div>
+              <p style="font-size:.83rem; color:#8899bb; line-height:1.6;">Mexico imports >70% of its natural gas from the USA via pipeline. A -46.4% price drop in 6 months is both an opportunity and a signal of oversupply that can deter investment.</p>
+            </div>
+          </div>
+          <div class="src-vals">
+            <span class="src-val-chip">Nov-23: <strong style="color:var(--text)">$3.02</strong></span>
+            <span class="src-val-chip">Dec-23: <strong style="color:var(--text)">$2.53</strong></span>
+            <span class="src-val-chip">Jan-24: <strong style="color:var(--accent)">$3.25 ↑</strong></span>
+            <span class="src-val-chip">Feb-24: <strong style="color:var(--text)">$1.98</strong></span>
+            <span class="src-val-chip">Mar-24: <strong style="color:var(--accent2)">$1.51 ↓ MIN</strong></span>
+            <span class="src-val-chip">Apr-24: <strong style="color:var(--text)">$1.62</strong></span>
+          </div>
+          <div class="src-links">
+            <a href="https://www.eia.gov/dnav/ng/hist/rngwhhdm.htm" target="_blank" class="src-link amber">🔗 EIA Series RNGWHHDM</a>
+            <a href="https://fred.stlouisfed.org/series/DHHNGSP" target="_blank" class="src-link amber">🔗 FRED: DHHNGSP</a>
+            <a href="https://www.eia.gov/todayinenergy/detail.php?id=64184" target="_blank" class="src-link green">🔗 EIA: 2024 Historical Minimum Analysis</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="src-card">
+        <div class="src-hd">
+          <span class="src-tag real">REAL DATA</span>
+          <span class="src-title">EIA Mexico Country Analysis Brief</span>
+          <span class="src-org">EIA · U.S. Energy Information Administration</span>
+        </div>
+        <div class="src-body">
+          <p style="font-size:.83rem; color:#8899bb; line-height:1.6; margin-bottom:12px;">Official EIA report on Mexico's energy sector. Includes Pemex production, US→Mexico gas flows, refining capacity, and export statistics.</p>
+          <div class="src-vals">
+            <span class="src-val-chip">Production 2023: <strong style="color:var(--accent)">1.86 Mb/d</strong></span>
+            <span class="src-val-chip">Gas pipeline +400% since 2011</span>
+            <span class="src-val-chip">Mexico: 4th producer in the Americas</span>
+          </div>
+          <div class="src-links">
+            <a href="https://www.eia.gov/international/analysis/country/MEX" target="_blank" class="src-link amber">🔗 EIA Mexico Country Brief</a>
+            <a href="https://www.trade.gov/country-commercial-guides/mexico-oil-and-gas" target="_blank" class="src-link green">🔗 Trade.gov Mexico Oil & Gas Guide</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="src-card">
+        <div class="src-hd">
+          <span class="src-tag real">REAL DATA</span>
+          <span class="src-title">Logistics Performance Index 2023</span>
+          <span class="src-org">World Bank</span>
+        </div>
+        <div class="src-body">
+          <p style="font-size:.83rem; color:#8899bb; line-height:1.6; margin-bottom:12px;">Biennial index (1–5) measuring logistics efficiency across 139 countries. Used in the route risk score (Q3) and country operational risk analysis (Q5).</p>
+          <div class="src-vals">
+            <span class="src-val-chip">🇩🇪 Germany <strong style="color:var(--green)">4.1</strong></span>
+            <span class="src-val-chip">🇺🇸 USA <strong style="color:var(--green)">3.8</strong></span>
+            <span class="src-val-chip">🇲🇽 Mexico <strong style="color:var(--accent)">2.9</strong></span>
+            <span class="src-val-chip">🇻🇪 Venezuela <strong style="color:var(--accent2)">2.0</strong></span>
+          </div>
+          <div class="src-links">
+            <a href="https://lpi.worldbank.org/about" target="_blank" class="src-link green">🔗 lpi.worldbank.org → Full Dataset 2007–2023</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="src-card">
+        <div class="src-hd">
+          <span class="src-tag est">ESTIMATED</span>
+          <span class="src-title">Maya-22 Crude Differential vs WTI</span>
+          <span class="src-org">Pemex / Market</span>
+        </div>
+        <div class="src-body">
+          <p style="font-size:.83rem; color:#8899bb; line-height:1.6; margin-bottom:12px;">Maya-22 is heavy, high-sulfur crude that trades at a ~$5–8/bbl discount to WTI. Methodology: Maya price = WTI (EIA RWTCM) − average differential of $7/bbl. Pemex publishes official monthly export prices in its investor publications.</p>
+          <div class="src-links">
+            <a href="https://www.pemex.com/en/investors/publications" target="_blank" class="src-link amber">🔗 Pemex — Monthly Export Prices</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="src-card" style="border-color:rgba(74,158,255,.2)">
+        <div class="src-hd">
+          <span class="src-tag muestra">SAMPLE DATA</span>
+          <span class="src-title">Representative operational data</span>
+          <span class="src-org">Model design</span>
+        </div>
+        <div class="src-body">
+          <p style="font-size:.83rem; color:#8899bb; line-height:1.6;">The following are representative but not sourced from a specific public dataset: individual operator flow volumes, per-route transportation costs, operational ratings for operators, and individual terminal capacities. All figures are calibrated to be consistent with aggregate real numbers reported by EIA and Pemex.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</div>
+
+<!-- DOWNLOADS -->
+<div class="z1 container" id="downloads">
+  <section class="block fi">
+    <div class="sec-eyebrow">// Project files</div>
+    <h2>DOWNLOAD<br>FILES</h2>
+    <p class="sec-desc">Both files are hosted on GitHub. Click to download directly.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; max-width:720px;">
+
+      <a href="https://raw.githubusercontent.com/CabardoZ/Energy-Supply-Chain-Risk-Dash/main/energy_supply_chain_dashboard.xlsx"
+         download="energy_supply_chain_dashboard.xlsx"
+         target="_blank"
+         style="display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid rgba(245,166,35,.25); border-radius:8px; padding:20px; text-decoration:none; color:var(--text); transition:all .2s;"
+         onmouseover="this.style.borderColor='var(--accent)'; this.style.transform='translateY(-2px)'"
+         onmouseout="this.style.borderColor='rgba(245,166,35,.25)'; this.style.transform='translateY(0)'">
+        <div style="font-size:2rem; flex-shrink:0;">📊</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem; margin-bottom:4px;">Dashboard Excel</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--muted);">energy_supply_chain_dashboard.xlsx</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--accent); margin-top:4px;">6 sheets · 94 formulas · Charts</div>
+        </div>
+        <div style="margin-left:auto; color:var(--accent); font-size:1.2rem; flex-shrink:0;">↓</div>
+      </a>
+
+      <a href="https://raw.githubusercontent.com/CabardoZ/Energy-Supply-Chain-Risk-Dash/main/energy_supply_chain.sql"
+         download="energy_supply_chain.sql"
+         target="_blank"
+         style="display:flex; align-items:center; gap:16px; background:var(--card); border:1px solid rgba(74,158,255,.2); border-radius:8px; padding:20px; text-decoration:none; color:var(--text); transition:all .2s;"
+         onmouseover="this.style.borderColor='var(--blue)'; this.style.transform='translateY(-2px)'"
+         onmouseout="this.style.borderColor='rgba(74,158,255,.2)'; this.style.transform='translateY(0)'">
+        <div style="font-size:2rem; flex-shrink:0;">🗄️</div>
+        <div>
+          <div style="font-weight:600; font-size:.95rem; margin-bottom:4px;">PostgreSQL Script</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.68rem; color:var(--muted);">energy_supply_chain.sql</div>
+          <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; color:var(--blue); margin-top:4px;">DDL + DML + 6 Queries · Real EIA data</div>
+        </div>
+        <div style="margin-left:auto; color:var(--blue); font-size:1.2rem; flex-shrink:0;">↓</div>
+      </a>
+
+    </div>
+
+    <div style="margin-top:16px; display:flex; align-items:center; gap:10px;">
+      <a href="https://github.com/CabardoZ/Energy-Supply-Chain-Risk-Dash"
+         target="_blank"
+         style="display:inline-flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--muted); text-decoration:none; border:1px solid var(--border); border-radius:4px; padding:6px 14px; background:var(--surface); transition:all .2s;"
+         onmouseover="this.style.borderColor='var(--accent)'; this.style.color='var(--accent)'"
+         onmouseout="this.style.borderColor='var(--border)'; this.style.color='var(--muted)'">
+        ⭐ View repository on GitHub → github.com/CabardoZ/Energy-Supply-Chain-Risk-Dash
+      </a>
+    </div>
+  </section>
+</div>
+
+<!-- TECH STACK -->
+<div class="z1 container">
+  <section class="block fi" style="border:none;">
+    <div class="sec-eyebrow">// Tech stack</div>
+    <h2>TECHNOLOGIES</h2>
+    <div class="stack-grid">
+      <div class="stack-item"><span>🐘</span> PostgreSQL 16</div>
+      <div class="stack-item"><span>📊</span> Excel + Power Query</div>
+      <div class="stack-item"><span>⚡</span> EIA Open Data</div>
+      <div class="stack-item"><span>🏦</span> IMF Commodity Prices</div>
+      <div class="stack-item"><span>🌍</span> World Bank LPI</div>
+      <div class="stack-item"><span>🛢️</span> Pemex Petroleum Stats</div>
+      <div class="stack-item"><span>🐙</span> GitHub</div>
+      <div class="stack-item"><span>📝</span> Notion Docs</div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-author">
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:.65rem; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px;">Made by</div>
+      <div class="footer-name">Eduardo Cabrera Gutiérrez</div>
+      <a href="https://portafolio-de-eduardo-cabrera.webflow.io/" target="_blank" class="footer-link">
+        🔗 portafolio-de-eduardo-cabrera.webflow.io
+      </a>
+    </div>
+    <div class="footer-copy">
+      Energy Supply Chain Risk Intelligence Dashboard<br>
+      Mexico ↔ USA ↔ World · Data: EIA, IMF, World Bank
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleQ(hd) {
+    const item = hd.parentElement;
+    item.classList.toggle('open');
+    const arrow = hd.querySelector('span:last-child');
+    arrow.textContent = item.classList.contains('open') ? '▴' : '▾';
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fi').forEach(el => obs.observe(el));
+  document.querySelector('.q-item .q-hd').click();
+</script>
+</body>
+</html>
